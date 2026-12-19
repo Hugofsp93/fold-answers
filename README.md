@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://sorcerers.app/icon.png" alt="Sorcerer logo" width="96">
+
 # fold-answers
 
 **Fold an answer away. Keep the question.**
@@ -55,9 +57,3 @@ On by default. The choice is kept across sessions.
 ## Pairs well with
 
 [prompt-light](https://github.com/Hugofsp93/prompt-light): your prompts on a band in your theme's accent color.
-
-<div align="center">
-
-<sub>Made on Arrakis. The spice must flow.</sub>
-
-</div>

@@ -1,8 +1,9 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 // rowTurn: drawn row id -> the prompt it answers. first: prompt -> its answer's first row.
-type Turns = { rowTurn: Record<string, string>; first: Record<string, string> }
+// time: prompt -> "HH:MM" its answer started.
+type Turns = { rowTurn: Record<string, string>; first: Record<string, string>; time: Record<string, string> }
 
 declare module 'claude-code' {
   interface PluginState {
@@ -10,13 +11,36 @@ declare module 'claude-code' {
   }
 }
 
-const turns = atom({ plugin: 'fold-answers', key: 'turns' } as const, { rowTurn: {}, first: {} })
+const turns = atom({ plugin: 'fold-answers', key: 'turns' } as const, { rowTurn: {}, first: {}, time: {} })
 const folded = atom({ plugin: 'fold-answers', key: 'folded' } as const, [])
 
 const ANSWER_ROWS = ['AssistantMessage', 'ToolUse', 'ToolResult', 'ToolGroup']
 
+const showTimes = async ($: EngineInterface) => (await $.store.get('timestamps')) !== 'off'
+
 export const register: Register = on => {
   let prompt: string | null = null
+
+  on('session.start', async ($, e, next) => {
+    await $.command.register({
+      name: 'fold-answers',
+      description: 'Show or hide the time on each answer',
+      argumentHint: 'timestamps on|off',
+    })
+    return next(e)
+  })
+
+  on('command.run', { command: 'fold-answers' }, async ($, e) => {
+    const [what, value] = e.args.trim().split(/\s+/)
+
+    if (what !== 'timestamps' || (value !== 'on' && value !== 'off')) {
+      return { text: `Usage: /fold-answers timestamps on|off (now ${(await showTimes($)) ? 'on' : 'off'})` }
+    }
+
+    await $.store.set('timestamps', value)
+    $.ui.invalidate('ui.render')
+    return { text: `timestamps ${value}` }
+  })
 
   on('session.append', async ($, e, next) => {
     const stored = await next(e)
@@ -37,10 +61,19 @@ export const register: Register = on => {
       const head = ids[0]
 
       if (head !== undefined) {
-        await update($, turns, t => ({
-          rowTurn: { ...t.rowTurn, ...Object.fromEntries(ids.map(id => [id, turn])) },
-          first: turn in t.first ? t.first : { ...t.first, [turn]: head },
-        }))
+        const isNew = !(turn in (await read($, turns)).first)
+        const hhmm = new Date().toTimeString().slice(0, 5)
+        // Kept with the conversation, so a reopened session keeps its buttons and times.
+        await update(
+          $,
+          turns,
+          t => ({
+            rowTurn: { ...t.rowTurn, ...Object.fromEntries(ids.map(id => [id, turn])) },
+            first: isNew ? { ...t.first, [turn]: head } : t.first,
+            time: isNew ? { ...t.time, [turn]: hhmm } : t.time,
+          }),
+          { lasts: 'transcript' },
+        )
       }
     }
 
@@ -60,7 +93,7 @@ export const register: Register = on => {
       return next(e)
     }
 
-    const { Box, Button } = $.ui.resolve(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
     const isFolded = (await read($, folded)).includes(turn)
 
     // Only the answer's first row carries the button; folded, the other rows draw nothing.
@@ -76,11 +109,23 @@ export const register: Register = on => {
       />
     )
 
+    const time = (await showTimes($)) ? t.time?.[turn] : undefined
+    const header = (
+      <Box>
+        {button}
+        {time !== undefined && (
+          <Box marginLeft={2}>
+            <Text color="inactive">{time}</Text>
+          </Box>
+        )}
+      </Box>
+    )
+
     return isFolded ? (
-      <Box>{button}</Box>
+      header
     ) : (
       <Box flexDirection="column">
-        {button}
+        {header}
         {await next(e)}
       </Box>
     )

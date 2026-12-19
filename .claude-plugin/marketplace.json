@@ -1,0 +1,15 @@
+{
+  "name": "fold-answers",
+  "owner": { "name": "Hugofsp93", "url": "https://github.com/Hugofsp93" },
+  "plugins": [
+    {
+      "name": "fold-answers",
+      "source": "./",
+      "description": "A button on top of each answer folds it away, leaving only your prompt",
+      "version": "0.1.0",
+      "author": { "name": "Hugofsp93", "url": "https://github.com/Hugofsp93" },
+      "homepage": "https://github.com/Hugofsp93/fold-answers",
+      "repository": "https://github.com/Hugofsp93/fold-answers"
+    }
+  ]
+}

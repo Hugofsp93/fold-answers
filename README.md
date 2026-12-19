@@ -1,4 +1,4 @@
-<img src="https://sorcerers.app/icon.png" alt="Sorcerer logo" width="36" align="right">
+<img src="https://sorcerers.app/icon.png" alt="Sorcerer logo" width="48" align="right">
 
 # fold-answers
 

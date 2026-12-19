@@ -6,20 +6,13 @@
 
 **Fold an answer away. Keep the question.**
 
-<img src="assets/preview.gif" alt="fold-answers in Claude Code: a Collapse button on top of an answer folds it down to one line" width="760">
+A `▾ Collapse` button on top of every answer folds it down to one line. Press `▸ Show answer` to bring it back.
+
+<img src="assets/preview.gif" alt="fold-answers in Claude Code: a Collapse button on top of an answer folds it down to one line" width="800">
 
 </div>
 
 ---
-
-## What it does
-
-Long sessions bury your questions under long answers. **fold-answers** puts a `▾ Collapse` button on top of every answer. Press it and the whole answer, tool calls included, folds down to a single `▸ Show answer` line in the same spot. Press that and it comes back.
-
-- **The button stays put.** It sits on the answer's first line, so folding never makes the screen jump.
-- **Shows the time.** The time each answer started sits beside the button, kept with the conversation.
-- **Whole answers.** Text, tool calls and their results fold together.
-- **Small.** One file, no dependencies.
 
 ## Install
 
@@ -43,11 +36,15 @@ On by default. The choice is kept across sessions.
 
 ## Good to know
 
-- Answers from before you installed it have no button or time. Everything after that keeps both, even when you reopen the conversation.
-- The fold lives on screen only. Nothing is removed from the conversation or from Claude's context.
+- Answers from before you installed it have no button or time.
+- The fold lives on screen only. Nothing is removed from the conversation or context.
 
 ## Uninstall
 
 ```
 /plugin uninstall fold-answers@fold-answers
 ```
+
+## More mods
+
+Part of [sorcerer-mods](https://github.com/Hugofsp93/sorcerer-mods): small mods that make Claude Code cooler to work in.

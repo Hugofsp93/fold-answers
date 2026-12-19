@@ -1,12 +1,10 @@
-<div align="center">
-
-<img src="https://sorcerers.app/icon.png" alt="Sorcerer logo" width="96">
+<img src="https://sorcerers.app/icon.png" alt="Sorcerer logo" width="36" align="right">
 
 # fold-answers
 
-**Fold an answer away. Keep the question.**
+<div align="left">
 
-*"I will face my fear. I will permit it to pass over me and through me."* Then I will fold that 400-line answer and move on.
+**Fold an answer away. Keep the question.**
 
 <img src="assets/preview.gif" alt="fold-answers in Claude Code: a Collapse button on top of an answer folds it down to one line" width="760">
 
@@ -53,7 +51,3 @@ On by default. The choice is kept across sessions.
 ```
 /plugin uninstall fold-answers@fold-answers
 ```
-
-## Pairs well with
-
-[prompt-light](https://github.com/Hugofsp93/prompt-light): your prompts on a band in your theme's accent color.

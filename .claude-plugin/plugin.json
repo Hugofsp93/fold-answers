@@ -1,6 +1,6 @@
 {
   "name": "fold-answers",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A button on top of each answer folds it away, leaving only your prompt",
   "author": { "name": "Hugofsp93", "url": "https://github.com/Hugofsp93" },
   "homepage": "https://github.com/Hugofsp93/fold-answers",

@@ -16,6 +16,14 @@ const folded = atom({ plugin: 'fold-answers', key: 'folded' } as const, [])
 
 const ANSWER_ROWS = ['AssistantMessage', 'ToolUse', 'ToolResult', 'ToolGroup']
 
+// After a phone message with 2+ images, Remote Control draws some rows with the id's last group
+// zeroed (…-8c60-000000000000 for …-8c60-592095479db6): match those by the first 24 characters.
+const ZEROED = /-0{12}$/
+const sameRow = (stored: string | undefined, drawn: string) =>
+  stored === drawn || (stored !== undefined && ZEROED.test(drawn) && stored.startsWith(drawn.slice(0, 24)))
+const find = <T,>(map: Record<string, T>, drawn: string): T | undefined =>
+  map[drawn] ?? Object.entries(map).find(([k]) => k !== drawn && sameRow(k, drawn))?.[1]
+
 const showTimes = async ($: EngineInterface) => (await $.store.get('timestamps')) !== 'off'
 
 export const register: Register = on => {
@@ -87,7 +95,7 @@ export const register: Register = on => {
 
     const key = e.component === 'ToolGroup' ? (e.props.calls[0]?.tool_use_id ?? e.requestId) : e.requestId
     const t = await read($, turns)
-    const turn = t.rowTurn[key]
+    const turn = find(t.rowTurn, key)
 
     if (turn === undefined) {
       return next(e)
@@ -97,7 +105,7 @@ export const register: Register = on => {
     const isFolded = (await read($, folded)).includes(turn)
 
     // Only the answer's first row carries the button; folded, the other rows draw nothing.
-    if (key !== t.first[turn] || e.component === 'ToolResult') {
+    if (!sameRow(t.first[turn], key) || e.component === 'ToolResult') {
       return isFolded ? <Box /> : next(e)
     }
 
